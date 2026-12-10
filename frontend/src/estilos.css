@@ -1,0 +1,45 @@
+:root { font-family: system-ui, sans-serif; color: #1d2433; background: #f4f6f9; --primario: #1f5fbf; --error: #b42318; --exito: #027a48; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { padding: 1rem; }
+button { background: var(--primario); color: #fff; border: 0; border-radius: 6px; padding: .5rem .9rem; cursor: pointer; font: inherit; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.secundario { background: #e4e9f2; color: #1d2433; }
+button.enlace { background: none; color: var(--primario); padding: .2rem .4rem; }
+input, select { font: inherit; padding: .45rem; border: 1px solid #c5ccd8; border-radius: 6px; width: 100%; }
+input.requerido { border-color: var(--error); background: #fff5f4; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #e6e9ef; }
+.nav { display: flex; gap: .5rem; align-items: center; padding: .6rem 1rem; background: #fff; border-bottom: 1px solid #dde2ea; }
+.nav button { background: none; color: #1d2433; } .nav button.activo { background: #e8f0fc; color: var(--primario); }
+.nav .usuario { margin-left: auto; color: #5b6475; }
+.fila { display: flex; gap: .6rem; align-items: flex-end; flex-wrap: wrap; margin: .5rem 0; }
+.crece { flex: 1; } .campo { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; } .campo.corto { width: 6rem; }
+.campo-check { display: flex; gap: .4rem; align-items: center; }
+.ticket-tabs { display: flex; gap: .3rem; flex-wrap: wrap; }
+.tab { display: flex; align-items: center; background: #e4e9f2; border-radius: 6px 6px 0 0; }
+.tab > button:first-child { background: none; color: #1d2433; } .tab.activa { background: #fff; }
+.tab-nueva { background: none; color: var(--primario); }
+.ticket-table { background: #fff; border-radius: 0 6px 6px 6px; padding: .5rem; }
+.totales { display: flex; justify-content: flex-end; gap: 1.2rem; align-items: baseline; padding: .6rem; }
+.total { font-size: 1.5rem; color: var(--primario); }
+.cantidad { width: 6rem; }
+.barra-inferior { display: flex; gap: 1rem; align-items: flex-end; margin-top: .8rem; flex-wrap: wrap; }
+.barra-inferior .cobrar { margin-left: auto; font-size: 1.2rem; padding: .8rem 1.4rem; }
+.selector, .lista { background: #fff; border: 1px solid #dde2ea; border-radius: 6px; padding: .4rem; margin: .3rem 0; list-style: none; }
+.selector-titulo { display: flex; justify-content: space-between; padding: .3rem; }
+.clicable { cursor: pointer; } .clicable:hover, .seleccionada { background: #eef4fd; }
+.etiqueta { margin-left: .4rem; font-size: .75rem; background: #fff4e5; padding: 0 .3rem; border-radius: 4px; }
+.vacio { color: #7a8394; text-align: center; }
+.mensaje { display: flex; justify-content: space-between; padding: .6rem .8rem; border-radius: 6px; margin: .5rem 0; }
+.mensaje-error { background: #fef3f2; color: var(--error); } .mensaje-exito { background: #ecfdf3; color: var(--exito); }
+.texto-error { color: var(--error); } .texto-exito { color: var(--exito); }
+.modal-fondo { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: grid; place-items: center; }
+.modal { background: #fff; border-radius: 10px; padding: 1.2rem; width: min(640px, 95vw); max-height: 90vh; overflow: auto; }
+.metodos { display: flex; gap: .4rem; flex-wrap: wrap; margin: .6rem 0; }
+.metodos button { background: #e4e9f2; color: #1d2433; } .metodos button.activo { background: var(--primario); color: #fff; }
+.cambio { font-size: 1.2rem; } .acciones { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.dos-columnas { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: start; } .detalle { background: #fff; padding: .8rem; border-radius: 6px; }
+.tarjetas { display: flex; gap: 1rem; } .tarjetas > div { background: #fff; padding: .7rem 1rem; border-radius: 8px; display: flex; flex-direction: column; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; }
+fieldset { border: 1px solid #dde2ea; border-radius: 6px; margin: .8rem 0; }

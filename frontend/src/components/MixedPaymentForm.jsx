@@ -1,4 +1,3 @@
-/** Varias formas de pago para un mismo cobro (RN12). Cada renglón: forma, monto y referencia. */
 export function MixedPaymentForm({ formasPago, pagos, onCambiar }) {
   const actualizar = (i, campo, valor) => onCambiar(pagos.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)));
   const requiereRef = (id) => ['TARJETA', 'TRANSFERENCIA'].includes(formasPago.find((f) => f.idFormaPago === Number(id))?.tipo);

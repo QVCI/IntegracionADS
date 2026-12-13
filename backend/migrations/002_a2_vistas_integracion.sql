@@ -1,6 +1,3 @@
--- AbarroTec · Agente 2 · Migración 002: vistas de solo lectura para el agente 4
--- (corte de caja, facturación y reportes). Los tickets PENDIENTE nunca aparecen.
-
 CREATE OR REPLACE VIEW vw_a2_ventas_cobradas AS
 SELECT v.id_venta, v.id_sucursal, v.folio, v.id_caja, v.id_turno,
        v.id_usuario_cobro AS id_usuario, v.id_cliente,
@@ -32,7 +29,7 @@ WHERE v.estado IN ('COMPLETADA','CANCELADA');
 CREATE OR REPLACE VIEW vw_a2_devoluciones AS
 SELECT d.id_devolucion, d.tipo, d.id_venta, v.folio, d.id_sucursal, d.id_turno,
        v.id_turno AS id_turno_venta, d.id_usuario, d.fecha_hora, d.motivo,
-       d.monto, d.costo_devuelto, d.monto - d.costo_devuelto AS utilidad_devuelta,
+       d.monto, d.costo_devuelto, ROUND(d.monto * v.subtotal / NULLIF(v.total, 0) - d.costo_devuelto, 2) AS utilidad_devuelta,
        d.monto_reembolso_efectivo, d.monto_ajuste_credito
 FROM devolucion d
 JOIN venta v ON v.id_venta = d.id_venta;
@@ -44,7 +41,6 @@ SELECT a.id_abono, a.id_cliente, a.id_sucursal, a.id_turno, a.id_usuario, a.id_c
        a.saldo_anterior, a.saldo_nuevo, a.fecha_abono
 FROM abono a;
 
--- Movimientos del módulo de ventas por turno. efecto_efectivo: + entra a caja, − sale de caja.
 CREATE OR REPLACE VIEW vw_a2_movimientos_turno AS
 SELECT p.id_turno, 'PAGO_VENTA' AS tipo_movimiento, p.id_venta AS id_referencia, v.folio,
        p.tipo AS tipo_forma_pago, p.forma_pago_nombre, p.monto,

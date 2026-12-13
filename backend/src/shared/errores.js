@@ -1,7 +1,3 @@
-/**
- * Errores de negocio del módulo de Ventas. Todos se serializan como
- * { error: { codigo, mensaje, detalles } } (ver docs/CONTRATOS_INTEGRACION.md §5).
- */
 export class AppError extends Error {
   constructor(codigo, mensaje, status = 400, detalles = undefined) {
     super(mensaje);
@@ -53,9 +49,7 @@ export function middlewareNoEncontrado(req, res) {
   res.status(404).json({ error: { codigo: 'RUTA_NO_ENCONTRADA', mensaje: `Ruta no encontrada: ${req.method} ${req.path}` } });
 }
 
-/** Middleware final de Express. Los errores desconocidos no filtran detalles internos. */
 export function crearManejadorErrores({ logger = console } = {}) {
-  // eslint-disable-next-line no-unused-vars
   return (err, req, res, next) => {
     if (err instanceof AppError || (err && typeof err.codigo === 'string' && Number.isInteger(err.status))) {
       return res.status(err.status).json({ error: { codigo: err.codigo, mensaje: err.message, detalles: err.detalles } });
@@ -70,3 +64,5 @@ export function crearManejadorErrores({ logger = console } = {}) {
     return res.status(500).json({ error: { codigo: 'ERROR_INTERNO', mensaje: 'Ocurrió un error al procesar la operación' } });
   };
 }
+
+export class ErrorNegocio extends AppError {}

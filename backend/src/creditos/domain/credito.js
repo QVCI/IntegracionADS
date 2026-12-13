@@ -6,10 +6,6 @@ export function creditoDisponible(cliente) {
   return deCentavos(Math.max(0, aCentavos(cliente.limiteCredito) - aCentavos(cliente.saldoActual)));
 }
 
-/**
- * verificarLimiteCredito(idCliente, montoVenta) del diagrama de secuencia de cobro a crédito:
- * saldoProyectado = saldo_actual + montoVenta; si excede el límite → LimiteCreditoExcedido (RN8, RN9).
- */
 export function verificarLimiteCredito(cliente, monto, { ofrecerCredito = true } = {}) {
   if (!ofrecerCredito) throw Errores.creditoDeshabilitado();
   if (!cliente) throw Errores.clienteRequeridoCredito();
@@ -25,7 +21,6 @@ export function verificarLimiteCredito(cliente, monto, { ofrecerCredito = true }
   return { saldoAnterior: Number(cliente.saldoActual), saldoNuevo: deCentavos(saldoProyectadoC) };
 }
 
-/** RN9: un abono no puede superar el saldo pendiente. */
 export function verificarAbono(cliente, monto) {
   if (!cliente.activo) throw Errores.clienteInactivo();
   const montoC = aCentavos(monto);

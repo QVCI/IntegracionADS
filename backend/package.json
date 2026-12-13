@@ -1,1 +1,19 @@
-{"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test"},"dependencies":{"express":"^5.1.0","mysql2":"^3.11.0"}}
+{
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mysql2": "^3.11.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}

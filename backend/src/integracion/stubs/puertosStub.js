@@ -1,8 +1,3 @@
-/**
- * Implementaciones STUB de los puertos de los agentes 1, 3 y 4, respaldadas por las tablas de
- * test/fixtures/esquema_compartido_stub.sql. Solo para desarrollo y pruebas; en el sistema
- * integrado se reemplazan por los servicios reales (ver README §7).
- */
 import { AppError } from '../../shared/errores.js';
 
 const n = Number;
@@ -20,7 +15,6 @@ export function crearPuertosStub(pool, { configuracion: configInicial = {} } = {
   const eventos = [];
 
   return {
-    /** Token de desarrollo: "Authorization: Bearer dev:<idUsuario>". */
     auth: {
       async autenticar(req, res, next) {
         const m = /^Bearer dev:(\d+)$/.exec(req.get('authorization') ?? '');
@@ -52,7 +46,6 @@ export function crearPuertosStub(pool, { configuracion: configInicial = {} } = {
         const [rows] = await pool.execute('SELECT * FROM forma_pago ORDER BY id_forma_pago');
         return rows.map((r) => ({ idFormaPago: r.id_forma_pago, nombre: r.nombre, habilitada: Boolean(r.habilitada), comisionPct: n(r.comision_pct) }));
       },
-      /** Solo stub: permite a las pruebas cambiar la configuración. */
       _set(cambios) { Object.assign(config, cambios); },
     },
     inventario: {

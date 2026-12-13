@@ -10,7 +10,6 @@ import { PaymentModal } from '../components/PaymentModal.jsx';
 
 const tiene = (usuario, p) => usuario.rol === 'ADMINISTRADOR' || usuario.permisos.includes(p);
 
-/** Pantalla principal de Ventas (CU4 + CU5). F12 abre el cobro. */
 export function PuntoVentaPage() {
   const { api, usuario } = useApi();
   const [tickets, setTickets] = useState([]);
@@ -39,7 +38,6 @@ export function PuntoVentaPage() {
     return () => window.removeEventListener('keydown', tecla);
   }, [activo, usuario]);
 
-  /** Reemplaza el ticket actualizado que devuelve el backend. Devuelve true si tuvo éxito. */
   const ejecutar = async (fn) => {
     try {
       const t = await fn();

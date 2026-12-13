@@ -2,10 +2,6 @@ import { useRef, useState } from 'react';
 import { useApi } from '../hooks/useApi.js';
 import { ProductSelector } from './ProductSelector.jsx';
 
-/**
- * Captura por código de barras (Enter agrega) o búsqueda por descripción.
- * Solo envía id/código y cantidad: el precio lo decide el backend.
- */
 export function ProductSearch({ onAgregar, permiteProductoComun }) {
   const { api } = useApi();
   const [texto, setTexto] = useState('');

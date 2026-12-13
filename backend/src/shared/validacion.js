@@ -1,6 +1,5 @@
 import { Errores } from './errores.js';
 
-/** Valida con un esquema zod y lanza VALIDACION con los campos que fallaron (RN24). */
 export function validar(esquema, datos) {
   const r = esquema.safeParse(datos ?? {});
   if (!r.success) {

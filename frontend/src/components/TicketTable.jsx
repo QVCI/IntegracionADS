@@ -1,6 +1,5 @@
 import { cantidad, dinero } from '../utils/formato.js';
 
-/** Renglones del ticket: cantidades editables, eliminar artículo y totales calculados por el servidor. */
 export function TicketTable({ ticket, onCambiarCantidad, onEliminar, puedeEliminar }) {
   if (!ticket) return null;
   return (

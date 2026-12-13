@@ -1,7 +1,3 @@
-/**
- * SOLO DESARROLLO: crea la base DB_NAME (por defecto abarrotec_dev) con tablas stub de otros
- * agentes, migraciones del agente 2 y datos de ejemplo. Después: `DB_NAME=abarrotec_dev npm start`.
- */
 import mysql from 'mysql2/promise';
 import { aplicarMigraciones } from './migrate.js';
 

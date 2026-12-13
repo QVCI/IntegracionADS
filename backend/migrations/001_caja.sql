@@ -1,5 +1,3 @@
--- PROPUESTA: validar contra el esquema canónico. Importes en centavos.
--- sucursal_id y usuario_id pertenecen al Agente 1.
 CREATE TABLE caja (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   sucursal_id BIGINT NOT NULL,

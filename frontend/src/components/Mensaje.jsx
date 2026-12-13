@@ -1,4 +1,3 @@
-/** Mensaje de error/éxito con color distintivo (RNF2). */
 export function Mensaje({ error, exito, onCerrar }) {
   if (!error && !exito) return null;
   return (

@@ -8,7 +8,6 @@ import { verificarAbono } from './domain/credito.js';
 import { abonoRepository } from './abonoRepository.js';
 import { movimientoCreditoRepository } from './movimientoCreditoRepository.js';
 
-/** CU8 Registrar abono (RN9, RN11). Equivalente transaccional de sp_registrarAbono de abarrotec_v5.sql. */
 export class AbonoService {
   constructor({ pool, puertos, logger = console }) { this.pool = pool; this.puertos = puertos; this.logger = logger; }
 

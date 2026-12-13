@@ -1,6 +1,5 @@
 import { dinero } from '../utils/formato.js';
 
-/** Pestañas de tickets abiertos (varios tickets y tickets pendientes con nombre). */
 export function TicketTabs({ tickets, activoId, onSeleccionar, onNuevo, onRenombrar, onDescartar }) {
   return (
     <div className="ticket-tabs" role="tablist">

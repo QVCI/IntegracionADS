@@ -43,7 +43,7 @@ describe('CU7 Registrar cliente', () => {
 
 describe('Créditos: RN8 y RN9', () => {
   test('venta de mostrador no puede cobrarse a crédito', async () => {
-    const id = await ticketCon(cajero, 1, 3); // 54
+    const id = await ticketCon(cajero, 1, 3);
     const r = await cajero.post(`/api/ventas/tickets/${id}/cobro`, { pagos: [{ idFormaPago: 5, monto: 54 }] });
     assert.equal(r.body.error.codigo, 'CLIENTE_REQUERIDO_CREDITO');
   });
@@ -82,7 +82,7 @@ describe('Créditos: RN8 y RN9', () => {
   });
 
   test('RN9: exceder el límite se rechaza y no consume folio ni inventario', async () => {
-    const id = await ticketCon(cajero, 1, 3); // 54 → 108 > 100
+    const id = await ticketCon(cajero, 1, 3);
     const [f] = await E.q('SELECT ultimo_folio FROM folio_venta_sucursal WHERE id_sucursal = 1');
     const [ex] = await E.q('SELECT existencia FROM stub_existencia WHERE id_producto = 1 AND id_sucursal = 1');
     const d = await cajero.post(`/api/creditos/clientes/${idCliente}/disponibilidad`, { monto: 54 });
@@ -98,7 +98,7 @@ describe('Créditos: RN8 y RN9', () => {
   });
 
   test('crédito parcial + efectivo (pago mixto) dentro del límite', async () => {
-    const t = await ticketAbierto(cajero); // ticket del test anterior: 54
+    const t = await ticketAbierto(cajero);
     const r = await cajero.post(`/api/ventas/tickets/${t.idVenta}/cobro`, { idCliente, pagos: [{ idFormaPago: 5, monto: 40 }, { idFormaPago: 1, monto: 20 }] });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     assert.equal(r.body.cambio, 6);
@@ -147,7 +147,7 @@ describe('CU8 Registrar abono', () => {
 describe('CU6 Cancelar venta o devolver', () => {
   let idVentaEfectivo; let idVentaCredito;
   before(async () => {
-    const id = await ticketCon(cajero, 1, 3); // 54 efectivo
+    const id = await ticketCon(cajero, 1, 3);
     const r = await cajero.post(`/api/ventas/tickets/${id}/cobro`, { pagos: [{ idFormaPago: 1, monto: 54 }] });
     idVentaEfectivo = r.body.venta.idVenta;
     [{ id_venta: idVentaCredito }] = await E.q('SELECT id_venta FROM venta WHERE monto_credito = 54');
@@ -208,7 +208,6 @@ describe('CU6 Cancelar venta o devolver', () => {
     await E.q('INSERT INTO turno (id_turno, id_usuario, id_caja, id_sucursal, estado) VALUES (20, 2, 1, 1, \'ABIERTO\')');
     const r = await cajero.post(`/api/ventas/${r1.body.venta.idVenta}/cancelacion`, { motivo: 'Tarde' });
     assert.equal(r.body.error.codigo, 'TURNO_CORTADO');
-    // La devolución sí procede y queda en el turno actual
     const d = await cajero.post(`/api/ventas/${r1.body.venta.idVenta}/devoluciones`, { motivo: 'Tarde', articulos: [{ idDetalleVenta: r1.body.venta.articulos[0].idDetalleVenta, cantidad: 1 }] });
     assert.equal(d.status, 201);
     assert.equal((await E.q('SELECT id_turno FROM devolucion WHERE id_devolucion = ?', [d.body.idDevolucion]))[0].id_turno, 20);

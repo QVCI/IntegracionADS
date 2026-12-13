@@ -1,6 +1,5 @@
 import { cantidad, dinero } from '../utils/formato.js';
 
-/** Resultados de búsqueda con precio y disponibilidad. */
 export function ProductSelector({ productos, onElegir, onCerrar }) {
   if (!productos) return null;
   return (

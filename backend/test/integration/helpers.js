@@ -12,7 +12,6 @@ const conf = {
 
 export const PERMISOS_COMPLETOS = 'cobrar,cobrar_credito,eliminar_articulos,clientes,historial_ventas,cancelar_devolver,mayoreo,producto_comun';
 
-/** Crea una base de datos nueva con esquema stub + migraciones y datos semilla. */
 export async function crearEntorno(nombre) {
   const db = `a2_test_${nombre}`;
   const raiz = await mysql.createConnection({ ...conf, multipleStatements: true });
@@ -65,7 +64,6 @@ export async function crearEntorno(nombre) {
   return { app, pool, puertos, como, q, cerrar, request: () => request(app) };
 }
 
-/** Atajo: primer ticket abierto del usuario. */
 export async function ticketAbierto(cliente) {
   const r = await cliente.get('/api/ventas/tickets');
   return r.body.tickets[0];

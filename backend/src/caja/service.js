@@ -12,7 +12,6 @@ export function arqueo(fondo, movimientos, ventas, contado) {
   return { entradas, salidas, esperado, contado, diferencia: contado - esperado };
 }
 
-// db: { query(sql, params), tx(fn) } · ventas: contrato del Agente 2
 export function crearCajaService({ db, ventas }) {
   async function turnoDe(q, id, user, lock = '') {
     const [t] = await q('SELECT * FROM turno WHERE id=? AND sucursal_id=? ' + lock, [id, user.sucursalId]);

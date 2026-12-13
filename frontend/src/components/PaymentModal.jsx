@@ -6,10 +6,6 @@ import { PaymentMethodSelector } from './PaymentMethodSelector.jsx';
 import { MixedPaymentForm } from './MixedPaymentForm.jsx';
 import { CreditPaymentForm } from './CreditPaymentForm.jsx';
 
-/**
- * Ventana Cobrar (F12). Arma la lista de pagos, previsualiza el cambio con el backend y confirma.
- * La venta solo se registra cuando el backend valida que los pagos cubren el total.
- */
 export function PaymentModal({ ticket, formasPago, permiteCredito, onCobrado, onCerrar }) {
   const { api } = useApi();
   const efectivo = formasPago.find((f) => f.tipo === 'EFECTIVO');

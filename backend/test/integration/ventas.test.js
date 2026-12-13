@@ -50,7 +50,7 @@ describe('CU4 Registrar venta: tickets y artículos', () => {
     assert.equal(r.body.articulos[0].cantidad, 3);
     assert.equal(r.body.articulos[0].precioUnitario, 18);
     assert.equal(r.body.total, 54);
-    assert.equal(r.body.impuestos, 7.45); // 54 − 54/1.16
+    assert.equal(r.body.impuestos, 7.45);
   });
 
   test('el frontend no puede imponer precio: campos extra se rechazan', async () => {
@@ -67,7 +67,7 @@ describe('CU4 Registrar venta: tickets y artículos', () => {
     r = await cajero.post(`/api/ventas/tickets/${t.idVenta}/articulos`, { idProducto: 2, cantidad: 1.25 });
     assert.equal(r.status, 201);
     const frijol = r.body.articulos.find((a) => a.idProducto === 2);
-    assert.equal(frijol.importe, 40.63); // 1.25 × 32.50 = 40.625 → 40.63
+    assert.equal(frijol.importe, 40.63);
   });
 
   test('producto inexistente o inactivo', async () => {
@@ -92,7 +92,6 @@ describe('CU4 Registrar venta: tickets y artículos', () => {
     let r = await cajero.patch(`/api/ventas/tickets/${t.idVenta}/articulos/${art.idDetalleVenta}`, { cantidad: 2 });
     assert.equal(r.status, 200);
     assert.equal(r.body.articulos.find((a) => a.idProducto === 2).importe, 65);
-    // Un ticket ajeno no es visible
     r = await basico.delete(`/api/ventas/tickets/${t.idVenta}/articulos/${art.idDetalleVenta}`);
     assert.equal(r.status, 403);
     r = await cajero.delete(`/api/ventas/tickets/${t.idVenta}/articulos/${art.idDetalleVenta}`);
@@ -154,7 +153,7 @@ describe('CU4 Registrar venta: tickets y artículos', () => {
 
 describe('CU5 Cobrar venta', () => {
   test('cobro en efectivo: cambio, folio 1, inventario descontado y nuevo ticket', async () => {
-    const t = await ticketAbierto(cajero); // 3 refrescos = 54
+    const t = await ticketAbierto(cajero);
     const r = await cajero.post(`/api/ventas/tickets/${t.idVenta}/cobro`, { pagos: [{ idFormaPago: 1, monto: 100 }] });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     assert.equal(r.body.venta.estado, 'COMPLETADA');
@@ -179,7 +178,7 @@ describe('CU5 Cobrar venta', () => {
 
   test('pago insuficiente no registra nada (no hay ventas parcialmente cobradas)', async () => {
     const t = await ticketAbierto(cajero);
-    await cajero.post(`/api/ventas/tickets/${t.idVenta}/articulos`, { idProducto: 1, cantidad: 2 }); // 36
+    await cajero.post(`/api/ventas/tickets/${t.idVenta}/articulos`, { idProducto: 1, cantidad: 2 });
     const r = await cajero.post(`/api/ventas/tickets/${t.idVenta}/cobro`, { pagos: [{ idFormaPago: 1, monto: 20 }] });
     assert.equal(r.body.error.codigo, 'PAGO_INSUFICIENTE');
     assert.equal(r.body.error.detalles.faltante, 16);
@@ -215,7 +214,7 @@ describe('CU5 Cobrar venta', () => {
   });
 
   test('RN12: pago mixto tarjeta + efectivo con comisión y folio consecutivo', async () => {
-    const t = await ticketAbierto(cajero); // 36
+    const t = await ticketAbierto(cajero);
     const r = await cajero.post(`/api/ventas/tickets/${t.idVenta}/cobro`, {
       pagos: [{ idFormaPago: 3, monto: 20, referencia: 'APROB-1' }, { idFormaPago: 1, monto: 50 }],
     });

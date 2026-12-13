@@ -1,6 +1,5 @@
 import { Errores } from './errores.js';
 
-/** Claves de permiso individuales (diccionario de datos, permiso_usuario.permiso; RN2). */
 export const PERMISOS = Object.freeze({
   COBRAR: 'cobrar',
   COBRAR_CREDITO: 'cobrar_credito',
@@ -10,13 +9,11 @@ export const PERMISOS = Object.freeze({
   CANCELAR_DEVOLVER: 'cancelar_devolver',
   HISTORIAL_VENTAS: 'historial_ventas',
   CLIENTES: 'clientes',
-  // Decisión de diseño (CONTRATOS §6): autorizar crédito queda reservado al Administrador.
   AUTORIZAR_CREDITO: null,
 });
 
 export const esAdministrador = (usuario) => usuario?.rol === 'ADMINISTRADOR';
 
-/** Verifica un permiso usando el puerto del agente 1. clave null = solo Administrador. */
 export function verificarPermiso(puertos, usuario, clave) {
   if (!usuario) throw Errores.noAutenticado();
   if (esAdministrador(usuario)) return;
@@ -24,7 +21,6 @@ export function verificarPermiso(puertos, usuario, clave) {
   throw Errores.permisoInsuficiente(undefined, { permiso: clave ?? 'ADMINISTRADOR' });
 }
 
-/** Middleware de controlador (RNF5). */
 export const requierePermiso = (puertos, clave) => (req, res, next) => {
   verificarPermiso(puertos, req.usuario, clave);
   next();

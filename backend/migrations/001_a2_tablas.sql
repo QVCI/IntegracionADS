@@ -1,8 +1,3 @@
--- AbarroTec · Agente 2 · Ventas, Clientes y Créditos
--- Migración 001: tablas propias del módulo (MySQL 8.0, InnoDB, utf8mb4).
--- No crea ni altera tablas de otros agentes (usuario, sucursal, producto, forma_pago, turno, inventario).
--- Las FK hacia esas tablas están en 003_a2_fk_compartidas.sql (opcional).
-
 CREATE TABLE IF NOT EXISTS cliente (
   id_cliente                  INT AUTO_INCREMENT PRIMARY KEY,
   nombres                     VARCHAR(100) NOT NULL,
@@ -31,7 +26,6 @@ CREATE TABLE IF NOT EXISTS cliente (
   CONSTRAINT chk_cliente_saldo  CHECK (saldo_actual >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Autorizaciones, revocaciones y cambios de límite (trazabilidad RNF18).
 CREATE TABLE IF NOT EXISTS historial_credito_cliente (
   id_historial        INT AUTO_INCREMENT PRIMARY KEY,
   id_cliente          INT NOT NULL,
@@ -46,18 +40,16 @@ CREATE TABLE IF NOT EXISTS historial_credito_cliente (
   INDEX idx_hcc_cliente (id_cliente, fecha_hora)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Ticket (estado PENDIENTE) y venta cobrada (COMPLETADA/CANCELADA) comparten tabla:
--- el ticket se convierte en venta al cobrarse y solo entonces recibe folio (RN6).
 CREATE TABLE IF NOT EXISTS venta (
   id_venta               INT AUTO_INCREMENT PRIMARY KEY,
   id_sucursal            INT NOT NULL,
   id_caja                INT NULL,
-  id_usuario             INT NOT NULL,                 -- quien abrió el ticket
-  id_usuario_cobro       INT NULL,                     -- quien cobró (RNF18)
-  id_turno               INT NULL,                     -- turno del cobro (RN13)
-  id_cliente             INT NULL,                     -- NULL = venta de mostrador (RN8)
-  folio                  INT NULL,                     -- consecutivo por sucursal al cobrar (RN6)
-  nombre_ticket          VARCHAR(60) NULL,             -- ticket pendiente con nombre (F6)
+  id_usuario             INT NOT NULL,
+  id_usuario_cobro       INT NULL,
+  id_turno               INT NULL,
+  id_cliente             INT NULL,
+  folio                  INT NULL,
+  nombre_ticket          VARCHAR(60) NULL,
   tipo_precio            ENUM('MENUDEO','MAYOREO') NOT NULL DEFAULT 'MENUDEO',
   estado                 ENUM('PENDIENTE','COMPLETADA','CANCELADA') NOT NULL DEFAULT 'PENDIENTE',
   es_credito             BOOLEAN NOT NULL DEFAULT FALSE,
@@ -94,17 +86,17 @@ CREATE TABLE IF NOT EXISTS venta (
 CREATE TABLE IF NOT EXISTS detalle_venta (
   id_detalle_venta   INT AUTO_INCREMENT PRIMARY KEY,
   id_venta           INT NOT NULL,
-  id_producto        INT NULL,                -- NULL = Producto Común (RN4)
+  id_producto        INT NULL,
   codigo_barras      VARCHAR(50) NULL,
   descripcion        VARCHAR(200) NOT NULL,
   id_departamento    INT NULL,
   usa_inventario     BOOLEAN NOT NULL DEFAULT TRUE,
   es_producto_comun  BOOLEAN NOT NULL DEFAULT FALSE,
   cantidad           DECIMAL(10,3) NOT NULL,
-  precio_unitario    DECIMAL(10,2) NOT NULL,  -- precio aplicado (menudeo o mayoreo)
+  precio_unitario    DECIMAL(10,2) NOT NULL,
   costo_unitario     DECIMAL(10,2) NOT NULL DEFAULT 0,
   tasa_iva           DECIMAL(5,2)  NOT NULL DEFAULT 16.00,
-  importe            DECIMAL(12,2) NOT NULL,  -- cantidad × precio_unitario
+  importe            DECIMAL(12,2) NOT NULL,
   cantidad_devuelta  DECIMAL(10,3) NOT NULL DEFAULT 0,
   fecha_hora         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_dv_venta FOREIGN KEY (id_venta) REFERENCES venta(id_venta) ON DELETE CASCADE,
@@ -118,18 +110,17 @@ CREATE TABLE IF NOT EXISTS detalle_venta (
   CONSTRAINT chk_dv_producto CHECK (es_producto_comun = TRUE OR id_producto IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Cada componente de un pago (pago mixto = varios renglones, RN12).
 CREATE TABLE IF NOT EXISTS pago_venta (
   id_pago_venta     INT AUTO_INCREMENT PRIMARY KEY,
   id_venta          INT NOT NULL,
   id_forma_pago     INT NOT NULL,
-  forma_pago_nombre VARCHAR(40) NOT NULL,     -- copia histórica del nombre
+  forma_pago_nombre VARCHAR(40) NOT NULL,
   tipo              ENUM('EFECTIVO','TARJETA','TRANSFERENCIA','CREDITO','OTRO') NOT NULL,
-  monto             DECIMAL(12,2) NOT NULL,   -- aplicado a la venta
-  monto_recibido    DECIMAL(12,2) NOT NULL,   -- entregado por el cliente
+  monto             DECIMAL(12,2) NOT NULL,
+  monto_recibido    DECIMAL(12,2) NOT NULL,
   cambio            DECIMAL(12,2) NOT NULL DEFAULT 0,
   comision          DECIMAL(10,2) NOT NULL DEFAULT 0,
-  referencia        VARCHAR(50) NULL,         -- aprobación de terminal / transferencia
+  referencia        VARCHAR(50) NULL,
   id_turno          INT NOT NULL,
   fecha_hora        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pv_venta FOREIGN KEY (id_venta) REFERENCES venta(id_venta),
@@ -167,13 +158,12 @@ CREATE TABLE IF NOT EXISTS abono (
   CONSTRAINT chk_abono_tipo   CHECK (tipo_forma_pago <> 'CREDITO')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Cancelaciones y devoluciones (CU6, RN13). Una cancelación es una devolución total con tipo CANCELACION.
 CREATE TABLE IF NOT EXISTS devolucion (
   id_devolucion            INT AUTO_INCREMENT PRIMARY KEY,
   id_venta                 INT NOT NULL,
   tipo                     ENUM('DEVOLUCION','CANCELACION') NOT NULL,
   id_sucursal              INT NOT NULL,
-  id_turno                 INT NOT NULL,        -- turno en que se registró (ajusta ese corte)
+  id_turno                 INT NOT NULL,
   id_usuario               INT NOT NULL,
   fecha_hora               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   motivo                   VARCHAR(255) NOT NULL,
@@ -204,7 +194,6 @@ CREATE TABLE IF NOT EXISTS detalle_devolucion (
   CONSTRAINT chk_dd_cantidad CHECK (cantidad > 0 AND importe >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Libro de movimientos de crédito: base del estado de cuenta (CU8, RF14).
 CREATE TABLE IF NOT EXISTS movimiento_credito (
   id_movimiento_credito INT AUTO_INCREMENT PRIMARY KEY,
   id_cliente            INT NOT NULL,
@@ -228,7 +217,6 @@ CREATE TABLE IF NOT EXISTS movimiento_credito (
                                   AND saldo_nuevo = saldo_anterior + cargo - abono AND saldo_nuevo >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Folio consecutivo por sucursal (RN6). Se bloquea con FOR UPDATE dentro de la transacción de cobro.
 CREATE TABLE IF NOT EXISTS folio_venta_sucursal (
   id_sucursal  INT PRIMARY KEY,
   ultimo_folio INT NOT NULL DEFAULT 0,

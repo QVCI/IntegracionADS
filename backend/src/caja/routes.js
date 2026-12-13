@@ -1,6 +1,5 @@
 import { Router } from 'express';
 
-// requirePermiso(nombre) lo provee el Agente 1 y deja req.user = { id, sucursalId }
 export function cajaRouter(service, requirePermiso) {
   const r = Router();
   r.post('/turnos', requirePermiso('caja.abrir'), async (req, res) =>

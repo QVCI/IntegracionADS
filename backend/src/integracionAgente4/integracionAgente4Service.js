@@ -1,9 +1,5 @@
 import { aCentavos, deCentavos, num } from '../shared/dinero.js';
 
-/**
- * Datos que el módulo de Ventas expone al agente 4 (corte, facturación, reportes).
- * Lee exclusivamente de las vistas vw_a2_* (migración 002).
- */
 export class IntegracionAgente4Service {
   constructor({ pool }) { this.pool = pool; }
 
@@ -28,7 +24,6 @@ export class IntegracionAgente4Service {
     return rows.map((r) => ({ ...r, monto: num(r.monto), efecto_efectivo: num(r.efecto_efectivo) }));
   }
 
-  /** Resumen por turno para el corte (RN20): ventas, pagos por forma, abonos, devoluciones y efectivo neto. */
   async resumenTurno(idTurno) {
     const [[ventas]] = await this.pool.execute(
       `SELECT COUNT(*) AS num_ventas, COALESCE(SUM(total), 0) AS total, COALESCE(SUM(ganancia), 0) AS ganancia,

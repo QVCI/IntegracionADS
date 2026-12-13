@@ -2,10 +2,6 @@ import { useEffect, useState } from 'react';
 import { useApi } from '../hooks/useApi.js';
 import { dinero } from '../utils/formato.js';
 
-/**
- * Cobro a crédito (RN8, RN9): requiere cliente con crédito autorizado; muestra disponible y
- * permite completar con efectivo. La validación definitiva la hace el backend al cobrar.
- */
 export function CreditPaymentForm({ ticket, montoCredito, onMontoCredito, efectivo, onEfectivo }) {
   const { api } = useApi();
   const [estado, setEstado] = useState(null);

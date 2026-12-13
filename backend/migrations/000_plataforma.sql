@@ -1,4 +1,3 @@
--- PROPUESTA (no hay diccionario de datos). Se aplica antes de 001_caja.sql.
 CREATE TABLE sucursal (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(80) NOT NULL UNIQUE,

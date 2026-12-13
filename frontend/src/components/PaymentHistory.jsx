@@ -1,6 +1,5 @@
 import { dinero, fechaHora } from '../utils/formato.js';
 
-/** Movimientos del estado de cuenta: cargos por venta a crédito, abonos y reversos. */
 const ETIQUETAS = { CARGO_VENTA: 'Venta a crédito', ABONO: 'Abono', CANCELACION_VENTA: 'Cancelación', DEVOLUCION: 'Devolución' };
 export function PaymentHistory({ movimientos }) {
   return (

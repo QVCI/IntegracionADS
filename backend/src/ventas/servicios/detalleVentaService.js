@@ -7,10 +7,6 @@ import { detalleVentaRepository } from '../repositorios/detalleVentaRepository.j
 import { ventaRepository } from '../repositorios/ventaRepository.js';
 import { obtenerTicketPropio } from './ticketAcceso.js';
 
-/**
- * CU4 Registrar venta: captura de artículos en el ticket. El precio de cada renglón lo determina
- * el backend a partir del catálogo (agente 1); el frontend solo envía producto y cantidad.
- */
 export class DetalleVentaService {
   constructor({ pool, puertos }) { this.pool = pool; this.puertos = puertos; }
 
@@ -43,7 +39,6 @@ export class DetalleVentaService {
     return totales;
   }
 
-  /** Agrega un producto (por id o código de barras) o un Producto Común. Si ya está, suma la cantidad. */
   async agregarArticulo(usuario, idVenta, entrada) {
     if (entrada.productoComun) return this.#agregarProductoComun(usuario, idVenta, entrada);
     const producto = await this.#resolverProducto(entrada);
@@ -78,7 +73,6 @@ export class DetalleVentaService {
     });
   }
 
-  /** RN4: Producto Común requiere la función habilitada y permiso del empleado. */
   async #agregarProductoComun(usuario, idVenta, { productoComun, cantidad = 1 }) {
     const config = await this.puertos.configuracion.obtenerConfiguracion();
     if (!config.productoComunHabilitado) throw Errores.productoComunDeshabilitado();
@@ -109,7 +103,6 @@ export class DetalleVentaService {
         const producto = await this.#resolverProducto({ idProducto: renglon.idProducto });
         tipoVenta = producto.tipoVenta;
         const cantidad = validarCantidad(cantidadNueva, tipoVenta);
-        // Reducir cantidad nunca requiere validar existencia.
         if (cantidad > renglon.cantidad) await this.#validarExistencia(usuario, producto, cantidad);
         const ticket = await ventaRepository.obtener(tx, idVenta);
         precioUnitario = precioAplicable(producto, ticket.tipoPrecio);
@@ -131,16 +124,11 @@ export class DetalleVentaService {
       await obtenerTicketPropio(tx, usuario, idVenta, { bloquear: true });
       const renglon = (await detalleVentaRepository.listarPorVenta(tx, idVenta)).find((r) => r.idDetalleVenta === idDetalle);
       if (!renglon) throw Errores.noEncontrado('El artículo no está en el ticket');
-      // RN7: la existencia se descuenta al cobrar, así que quitar un artículo del ticket no mueve inventario.
       await detalleVentaRepository.eliminar(tx, idDetalle);
       await DetalleVentaService.recalcularTotales(tx, idVenta);
     });
   }
 
-  /**
-   * Vuelve a tomar precio, costo e IVA del catálogo para todos los renglones (antes de cobrar y al
-   * cambiar a mayoreo). Devuelve true si algún precio cambió.
-   */
   async refrescarPrecios(db, ticket) {
     const renglones = await detalleVentaRepository.listarPorVenta(db, ticket.idVenta);
     let cambio = false;

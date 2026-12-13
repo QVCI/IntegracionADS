@@ -5,7 +5,6 @@ import { Mensaje } from '../components/Mensaje.jsx';
 import { PaymentHistory } from '../components/PaymentHistory.jsx';
 import { CustomerForm } from '../components/CustomerForm.jsx';
 
-/** Ficha del cliente: estado de cuenta, saldo, crédito disponible y registro de abonos (CU8). */
 export function CustomerAccountPage({ idCliente: idInicial }) {
   const { api } = useApi();
   const [q, setQ] = useState('');

@@ -1,7 +1,6 @@
 import { esquemas } from '../shared/esquemas.js';
 import { idParam, validar } from '../shared/validacion.js';
 
-/** VentaController: tickets, artículos, cobro, consulta de productos y historial (CU4, CU5). */
 export class VentaController {
   constructor({ ventaService, detalleVentaService, pagoVentaService }) {
     this.ventas = ventaService; this.detalles = detalleVentaService; this.pagos = pagoVentaService;

@@ -26,7 +26,7 @@ export function SupplierForm({ inicial = {}, onSubmit }) {
       <input placeholder="Teléfono" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} />
       <input type="email" placeholder="Correo electrónico" value={form.correo} onChange={(e) => setForm({ ...form, correo: e.target.value })} />
       <input placeholder="Dirección" value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} />
-      <input type="number" min="0" placeholder="Días de crédito" value={form.diasCredito} onChange={(e) => setForm({ ...form, diasCredito: Number(e.target.value) })} />
+      <input type="number" min="0" placeholder="Días de crédito (plazo que te da para pagarle)" title="Informativo: cuántos días te da el proveedor para pagar" value={form.diasCredito} onChange={(e) => setForm({ ...form, diasCredito: Number(e.target.value) })} />
       <button type="submit">Guardar Proveedor</button>
     </form>
   );

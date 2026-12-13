@@ -9,15 +9,6 @@ import { ventaRepository } from '../ventas/repositorios/ventaRepository.js';
 import { distribuirReembolso } from './domain/reembolso.js';
 import { devolucionRepository } from './devolucionRepository.js';
 
-/**
- * CU6 Cancelar venta o devolver (RN7, RN13).
- * - Requiere permiso cancelar_devolver y motivo; registra usuario, fecha/hora y turno.
- * - Reintegra existencias con el agente 3 dentro de la misma transacción.
- * - Revierte el crédito del cliente cuando aplica; el resto se reembolsa en efectivo y queda
- *   en el turno actual para que el corte (agente 4) lo descuente.
- * - Cancelar no procede si el turno de la venta ya fue cortado. La devolución sí, porque se
- *   registra en el turno actual.
- */
 export class DevolucionService {
   constructor({ pool, puertos, creditoService, logger = console }) {
     this.pool = pool; this.puertos = puertos; this.creditoService = creditoService; this.logger = logger;
@@ -41,7 +32,6 @@ export class DevolucionService {
     return v;
   }
 
-  /** Núcleo común: registra devolución + detalle, ajusta crédito e inventario. */
   async #aplicar(tx, { usuario, venta, turno, motivo, tipo, lineas }) {
     const montoC = lineas.reduce((s, l) => s + l.importeC, 0);
     const costoC = lineas.reduce((s, l) => s + importeCentavos(l.cantidad, l.renglon.costoUnitario), 0);
@@ -85,7 +75,6 @@ export class DevolucionService {
     return { idDevolucion, monto: deCentavos(montoC), montoReembolsoEfectivo: reembolsoEfectivo, montoAjusteCredito: ajusteCredito };
   }
 
-  /** Importe proporcional de una cantidad devuelta; el último remanente cuadra al centavo con el importe original. */
   static importeDevuelto(renglon, cantidad) {
     const restante = redondear3(renglon.cantidad - renglon.cantidadDevuelta);
     if (cantidad === restante) {

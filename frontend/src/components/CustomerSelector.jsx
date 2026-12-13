@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useApi } from '../hooks/useApi.js';
 import { dinero } from '../utils/formato.js';
 
-/** Asigna o quita el cliente del ticket. Sin cliente = venta de mostrador (RN8). */
 export function CustomerSelector({ ticket, onAsignar }) {
   const { api } = useApi();
   const [q, setQ] = useState('');

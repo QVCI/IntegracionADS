@@ -6,7 +6,6 @@ import { ReturnModal } from '../components/ReturnModal.jsx';
 
 const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-/** Historial de ventas con detalle, pagos y devoluciones; acceso a cancelar o devolver (CU6). */
 export function SalesHistoryPage() {
   const { api, usuario } = useApi();
   const [filtros, setFiltros] = useState({ desde: hoy(), hasta: hoy(), folio: '' });
@@ -18,7 +17,7 @@ export function SalesHistoryPage() {
   const puedeDevolver = usuario.rol === 'ADMINISTRADOR' || usuario.permisos.includes('cancelar_devolver');
 
   const buscar = useCallback(() => api.listarVentas(filtros).then(setDatos).catch(setError), [api, filtros]);
-  useEffect(() => { buscar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { buscar(); }, []);
 
   return (
     <section className="historial">

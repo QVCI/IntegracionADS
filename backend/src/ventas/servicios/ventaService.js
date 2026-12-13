@@ -11,10 +11,6 @@ import { ventaRepository } from '../repositorios/ventaRepository.js';
 import { devolucionRepository } from '../../devoluciones/devolucionRepository.js';
 import { obtenerTicketPropio } from './ticketAcceso.js';
 
-/**
- * VentaService: tickets (CU4), cobro (CU5) y consulta de ventas.
- * Ticket = venta en estado PENDIENTE; al cobrar pasa a COMPLETADA con folio (README §15 regla 4).
- */
 export class VentaService {
   constructor({ pool, puertos, detalleVentaService, pagoVentaService, logger = console }) {
     this.pool = pool; this.puertos = puertos; this.detalles = detalleVentaService; this.pagos = pagoVentaService;
@@ -30,9 +26,6 @@ export class VentaService {
     return { ...venta, articulos, pagos };
   }
 
-  // ---------- Tickets (CU4) ----------
-
-  /** RN6: siempre existe al menos un ticket abierto; si no hay, se crea uno. */
   async listarTickets(usuario) {
     let tickets = await ventaRepository.listarTickets(this.pool, usuario);
     if (tickets.length === 0) {
@@ -52,7 +45,6 @@ export class VentaService {
     return this.#conDetalle(this.pool, t);
   }
 
-  /** Nombre (ticket pendiente), cliente, tipo de precio (mayoreo requiere permiso) y notas. */
   async actualizarTicket(usuario, idVenta, cambios) {
     if (cambios.tipoPrecio === 'MAYOREO') verificarPermiso(this.puertos, usuario, PERMISOS.MAYOREO);
     if (cambios.idCliente) {
@@ -70,15 +62,12 @@ export class VentaService {
     return this.obtenerTicket(usuario, idVenta);
   }
 
-  /** Descarta un ticket no cobrado. Si tiene artículos se requiere permiso para eliminarlos. */
   async descartarTicket(usuario, idVenta) {
     const t = await this.obtenerTicket(usuario, idVenta);
     if (t.articulos.length > 0) verificarPermiso(this.puertos, usuario, PERMISOS.ELIMINAR_ARTICULOS);
     await ventaRepository.eliminarTicket(this.pool, idVenta);
     return this.listarTickets(usuario);
   }
-
-  // ---------- Consulta de productos para el punto de venta ----------
 
   async #conExistencia(usuario, p) {
     const inv = p.usaInventario
@@ -107,13 +96,6 @@ export class VentaService {
     return this.#conExistencia(usuario, p);
   }
 
-  // ---------- Cobro (CU5) ----------
-
-  /**
-   * Cobra un ticket de forma atómica: venta, detalles, pagos, folio, cargo a crédito y salida de
-   * inventario se confirman juntos o no se confirma nada (DS-01).
-   * @returns {{ venta, cambio, ticketSiguiente }}
-   */
   async cobrar(usuario, idVenta, { pagos, idCliente, notas } = {}) {
     verificarPermiso(this.puertos, usuario, PERMISOS.COBRAR);
     const formas = await this.pagos.formasPago({ soloHabilitadas: false });
@@ -128,7 +110,6 @@ export class VentaService {
     if (!turno) throw Errores.turnoNoAbierto();
     const config = await this.puertos.configuracion.obtenerConfiguracion();
 
-    // Paso previo fuera de la transacción de cobro: los precios definitivos vienen del catálogo.
     const cambioPrecios = await conTransaccion(this.pool, async (tx) => {
       const t = await obtenerTicketPropio(tx, usuario, idVenta, { bloquear: true });
       return this.detalles.refrescarPrecios(tx, t);
@@ -151,7 +132,7 @@ export class VentaService {
         if (!cliente) throw Errores.clienteNoEncontrado();
         if (!cliente.activo) throw Errores.clienteInactivo();
       } else if (resultadoPagos.usaCredito) {
-        throw Errores.clienteRequeridoCredito(); // RN8: venta de mostrador
+        throw Errores.clienteRequeridoCredito();
       }
 
       const folio = await folioRepository.siguiente(tx, ticket.idSucursal);
@@ -178,11 +159,9 @@ export class VentaService {
     await publicarSeguro(this.puertos, 'venta.cobrada', {
       idVenta, folio: resultado.folio, idSucursal: venta.idSucursal, idTurno: venta.idTurno, total: venta.total,
     }, this.logger);
-    const tickets = await this.listarTickets(usuario); // garantiza el ticket abierto (RN6)
+    const tickets = await this.listarTickets(usuario);
     return { venta, cambio: resultado.cambio, ticketSiguiente: tickets[tickets.length - 1] };
   }
-
-  // ---------- Historial ----------
 
   async listarVentas(usuario, filtros) {
     verificarPermiso(this.puertos, usuario, PERMISOS.HISTORIAL_VENTAS);

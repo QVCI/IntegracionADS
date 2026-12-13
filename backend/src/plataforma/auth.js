@@ -15,7 +15,6 @@ export function crearAuth(db) {
       return { token };
     },
     logout: req => db.query('DELETE FROM sesion WHERE token_hash=?', [sha(bearer(req))]),
-    // Sin nombre de permiso solo exige sesión; 'admin' exige el rol
     requirePermiso: permiso => async (req, res, next) => {
       const token = bearer(req);
       const [u] = token ? await db.query(

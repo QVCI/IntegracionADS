@@ -43,6 +43,20 @@ export class ProveedorService {
     return rows[0];
   }
 
+  async _validarDuplicado(datos, idActual = null) {
+    const razon = datos.razonSocial.trim().toLowerCase(), rfc = datos.rfc?.trim().toUpperCase() || null;
+    const [dup] = await this.pool.query(
+      `SELECT razon_social AS razonSocial, rfc FROM proveedor
+       WHERE activo = 1 AND id_proveedor <> ? AND (LOWER(TRIM(razon_social)) = ? OR (? IS NOT NULL AND rfc = ?)) LIMIT 1`,
+      [idActual ?? 0, razon, rfc, rfc]
+    );
+    if (dup.length) {
+      const porRfc = rfc && dup[0].rfc === rfc;
+      throw new ErrorNegocio('PROVEEDOR_DUPLICADO',
+        porRfc ? `Ya existe un proveedor con el RFC ${rfc} (${dup[0].razonSocial})` : `Ya existe un proveedor con la razón social "${dup[0].razonSocial}"`, 409);
+    }
+  }
+
   async crear(datos) {
     if (!datos?.razonSocial?.trim()) {
       throw new ErrorNegocio('VALIDACION', 'La razón social del proveedor es obligatoria', 400, {
@@ -50,6 +64,7 @@ export class ProveedorService {
       });
     }
 
+    await this._validarDuplicado(datos);
     const [res] = await this.pool.query(
       `INSERT INTO proveedor (rfc, razon_social, nombre_comercial, contacto_nombre, telefono, correo, direccion, dias_credito)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -72,6 +87,7 @@ export class ProveedorService {
     if (!datos?.razonSocial?.trim()) {
       throw new ErrorNegocio('VALIDACION', 'La razón social es obligatoria', 400);
     }
+    await this._validarDuplicado(datos, idProveedor);
 
     await this.pool.query(
       `UPDATE proveedor

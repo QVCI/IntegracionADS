@@ -41,6 +41,7 @@ export class InventarioService {
     const term = q.trim().toLowerCase();
 
     return rows
+      .filter((r) => mapa.get(Number(r.idProducto))?.activo !== false)
       .map((r) => {
         const prod = mapa.get(Number(r.idProducto)) || null;
         const existencia = Number(r.existencia);

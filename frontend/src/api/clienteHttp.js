@@ -26,6 +26,7 @@ export function crearApiA3(getToken, baseUrl = '/api') {
     obtenerProveedor: (id) => request(`/proveedores/${id}`),
     crearProveedor: (body) => request('/proveedores', { method: 'POST', body: JSON.stringify(body) }),
     actualizarProveedor: (id, body) => request(`/proveedores/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+    darDeBajaProveedor: (id) => request(`/proveedores/${id}`, { method: 'DELETE' }),
     asociarProductoProveedor: (id, body) =>
       request(`/proveedores/${id}/productos`, { method: 'POST', body: JSON.stringify(body) }),
     listarOrdenes: (params) => request(`/compras/ordenes?${new URLSearchParams(params)}`),

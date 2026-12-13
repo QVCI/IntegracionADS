@@ -8,7 +8,6 @@ const CAMPOS = [
   ['estadoGeografico', 'Estado'], ['codigoPostal', 'C.P.'], ['notas', 'Notas'],
 ];
 
-/** Alta y modificación de cliente (CU7). La autorización de crédito solo se muestra al Administrador. */
 export function CustomerForm({ cliente, onGuardado }) {
   const { api, usuario } = useApi();
   const [datos, setDatos] = useState(() => Object.fromEntries(CAMPOS.map(([k]) => [k, cliente?.[k] ?? ''])));

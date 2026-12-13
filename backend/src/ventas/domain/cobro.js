@@ -3,15 +3,6 @@ import { Errores } from '../../shared/errores.js';
 
 const REQUIEREN_REFERENCIA = new Set(['TARJETA', 'TRANSFERENCIA']);
 
-/**
- * Valida y normaliza los pagos de un cobro (CU5; RN11, RN12; restricción "no registrar ventas
- * parcialmente cobradas").
- * @param {object} p
- * @param {number} p.total                Total de la venta calculado por el servidor.
- * @param {Array}  p.pagos                [{ idFormaPago, monto, referencia }] — monto = lo entregado.
- * @param {Array}  p.formasPago           Formas normalizadas del agente 1.
- * @returns {{ pagos: Array, cambio: number, montoCredito: number, usaCredito: boolean }}
- */
 export function validarPagos({ total, pagos, formasPago }) {
   if (!Array.isArray(pagos) || pagos.length === 0) throw Errores.validacion('Indique al menos una forma de pago');
   const totalC = aCentavos(total);
@@ -43,7 +34,6 @@ export function validarPagos({ total, pagos, formasPago }) {
     throw Errores.pagoInsuficiente(undefined, { total, pagado: deCentavos(recibidoTotalC), faltante: deCentavos(totalC - recibidoTotalC) });
   }
 
-  // El cambio sale del efectivo: se descuenta empezando por el último pago en efectivo.
   let cambioPendienteC = recibidoTotalC - totalC;
   const cambioTotalC = cambioPendienteC;
   const resultado = normalizados.map((p) => ({ ...p, aplicadoC: p.recibidoC, cambioC: 0 }));

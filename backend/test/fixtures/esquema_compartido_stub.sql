@@ -1,5 +1,3 @@
--- SOLO DESARROLLO/PRUEBAS: versión mínima de tablas de los agentes 1, 3 y 4 para ejecutar el
--- módulo de Ventas de forma aislada. En el sistema integrado las aportan esos agentes.
 CREATE TABLE sucursal (id_sucursal INT PRIMARY KEY, nombre VARCHAR(100) NOT NULL);
 CREATE TABLE caja (id_caja INT PRIMARY KEY, nombre_caja VARCHAR(50) NOT NULL);
 CREATE TABLE usuario (

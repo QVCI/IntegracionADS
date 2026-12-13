@@ -11,13 +11,14 @@ export function GoodsReceiptForm({ orden, onConfirmarRecepcion }) {
     }))
   );
   const [notas, setNotas] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onConfirmarRecepcion({
-      partidasRecibidas: partidas,
-      notasRecepcion: notas,
-    });
+    setEnviando(true);
+    try {
+      await onConfirmarRecepcion({ partidasRecibidas: partidas, notasRecepcion: notas });
+    } finally { setEnviando(false); }
   };
 
   return (
@@ -35,11 +36,11 @@ export function GoodsReceiptForm({ orden, onConfirmarRecepcion }) {
               <td>
                 <input
                   type="number"
-                  step="0.01"
+                  step="any"
                   min="0"
                   value={p.cantidadRecibida}
                   onChange={(e) => {
-                    const copia = [...partidas];
+                    const copia = partidas.map((x) => ({ ...x }));
                     copia[idx].cantidadRecibida = Number(e.target.value);
                     setPartidas(copia);
                   }}
@@ -48,11 +49,11 @@ export function GoodsReceiptForm({ orden, onConfirmarRecepcion }) {
               <td>
                 <input
                   type="number"
-                  step="0.01"
+                  step="any"
                   min="0"
                   value={p.costoUnitarioReal}
                   onChange={(e) => {
-                    const copia = [...partidas];
+                    const copia = partidas.map((x) => ({ ...x }));
                     copia[idx].costoUnitarioReal = Number(e.target.value);
                     setPartidas(copia);
                   }}
@@ -63,7 +64,7 @@ export function GoodsReceiptForm({ orden, onConfirmarRecepcion }) {
         </tbody>
       </table>
       <input type="text" placeholder="Observaciones de recepción" value={notas} onChange={(e) => setNotas(e.target.value)} />
-      <button type="submit">Confirmar Recepción y Actualizar Stock (RN17)</button>
+      <button type="submit" disabled={enviando}>{enviando ? 'Guardando…' : 'Confirmar Recepción y Actualizar Stock'}</button>
     </form>
   );
 }

@@ -114,7 +114,7 @@ export class StockService {
     const mapa = new Map(productos.map((p) => [Number(p.idProducto), p]));
 
     return rows
-      .filter((r) => mapa.get(Number(r.idProducto))?.usaInventario !== false)
+      .filter((r) => mapa.get(Number(r.idProducto))?.usaInventario !== false && mapa.get(Number(r.idProducto))?.activo !== false)
       .map((r) => ({
         ...r,
         existencia: Number(r.existencia),

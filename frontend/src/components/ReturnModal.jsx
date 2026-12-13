@@ -3,7 +3,6 @@ import { useApi } from '../hooks/useApi.js';
 import { dinero } from '../utils/formato.js';
 import { Mensaje } from './Mensaje.jsx';
 
-/** Cancelación total o devolución parcial (CU6). El motivo es obligatorio (RN13). */
 export function ReturnModal({ venta, onTerminado, onCerrar }) {
   const { api } = useApi();
   const [tipo, setTipo] = useState('DEVOLUCION');

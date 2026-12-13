@@ -1,4 +1,3 @@
-/** Modo de cobro: una forma de pago, pago mixto o crédito. Solo muestra formas habilitadas (RN11). */
 export function PaymentMethodSelector({ formasPago, modo, idForma, onCambiar, permiteCredito }) {
   const simples = formasPago.filter((f) => f.tipo !== 'CREDITO');
   return (

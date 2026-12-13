@@ -1,8 +1,3 @@
--- ============================================================================
--- AbarroTec · Agente 3: Inventario, Proveedores y Compras
--- Motor: MySQL 8.0.46 (InnoDB, utf8mb4)
--- ============================================================================
-
 CREATE TABLE IF NOT EXISTS proveedor (
   id_proveedor BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   rfc VARCHAR(13) NULL,

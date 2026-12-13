@@ -3,7 +3,6 @@ import { PERMISOS, verificarPermiso } from '../shared/permisos.js';
 import { creditoDisponible } from '../creditos/domain/credito.js';
 import { clienteRepository } from './clienteRepository.js';
 
-/** CU7 Registrar cliente. Los datos de crédito se cambian solo con CreditoService.autorizarCredito. */
 export class ClienteService {
   constructor({ pool, puertos }) { this.pool = pool; this.puertos = puertos; }
 
@@ -32,7 +31,6 @@ export class ClienteService {
     return (await clienteRepository.listar(this.pool, filtros)).map(ClienteService.conCredito);
   }
 
-  /** Baja lógica; se conserva el historial de ventas. No procede con saldo pendiente. */
   async darDeBaja(usuario, idCliente) {
     verificarPermiso(this.puertos, usuario, PERMISOS.CLIENTES);
     const c = await this.obtener(usuario, idCliente);

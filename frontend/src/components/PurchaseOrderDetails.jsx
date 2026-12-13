@@ -19,13 +19,13 @@ export function PurchaseOrderDetails({ orden, onEnviar, onCancelar }) {
               <td>{d.producto?.descripcion || `#${d.idProducto}`}</td>
               <td>{d.cantidadSolicitada}</td>
               <td>{d.cantidadRecibida}</td>
-              <td>${d.costoUnitario.toFixed(2)}</td>
-              <td>${d.total.toFixed(2)}</td>
+              <td>${Number(d.costoUnitario).toFixed(2)}</td>
+              <td>${Number(d.total).toFixed(2)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p>Subtotal: ${orden.subtotal.toFixed(2)} | IVA: ${orden.impuestos.toFixed(2)} | <strong>Total: ${orden.total.toFixed(2)}</strong></p>
+      <p>Subtotal: ${Number(orden.subtotal).toFixed(2)} | IVA: ${Number(orden.impuestos).toFixed(2)} | <strong>Total: ${Number(orden.total).toFixed(2)}</strong></p>
       <div>
         <button type="button" onClick={() => window.print()}>Imprimir Orden</button>
         {['BORRADOR', 'PENDIENTE'].includes(orden.estado) && (

@@ -4,7 +4,6 @@ import { hashear } from './password.js';
 const ROLES = ['ADMINISTRADOR', 'EMPLEADO'];
 const texto = v => typeof v === 'string' && v.trim() !== '';
 
-// RN24: devuelve qué campos faltan para marcarlos en la interfaz
 function validar(b, conPassword) {
   const campos = ['username', 'nombre'].filter(c => !texto(b[c]));
   if (!ROLES.includes(b.rol)) campos.push('rol');

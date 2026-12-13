@@ -7,7 +7,6 @@ import { ClienteService } from '../clientes/clienteService.js';
 import { creditoDisponible, verificarLimiteCredito } from './domain/credito.js';
 import { movimientoCreditoRepository } from './movimientoCreditoRepository.js';
 
-/** Autorización de crédito, límites, estado de cuenta, saldos y cargos/reversos del libro de crédito. */
 export class CreditoService {
   constructor({ pool, puertos }) { this.pool = pool; this.puertos = puertos; }
 
@@ -30,7 +29,6 @@ export class CreditoService {
     return { ...ClienteService.conCredito(c), advertencia: c.saldoActual > c.limiteCredito ? 'El saldo actual supera el nuevo límite; no podrá comprar a crédito hasta abonar' : undefined };
   }
 
-  /** Previsualización para el modal de cobro: ¿alcanza el crédito para este monto? */
   async consultarDisponibilidad(usuario, idCliente, monto) {
     const config = await this.puertos.configuracion.obtenerConfiguracion();
     const c = await clienteRepository.obtener(this.pool, idCliente);
@@ -57,7 +55,6 @@ export class CreditoService {
     };
   }
 
-  /** Reporte de saldos (vw_reporte_saldos de v5, ampliado a clientes con saldo aunque se revocara el crédito). */
   async reporteSaldos() {
     const [rows] = await this.pool.query(
       `SELECT * FROM cliente WHERE activo = TRUE AND (tiene_credito_autorizado = TRUE OR saldo_actual > 0)
@@ -70,8 +67,6 @@ export class CreditoService {
     ));
     return { clientes, saldoTotal: deCentavos(clientes.reduce((s, c) => s + aCentavos(c.saldoActual), 0)) };
   }
-
-  // ---- Operaciones internas del libro de crédito (siempre dentro de una transacción) ----
 
   async cargarVentaACredito(tx, { cliente, monto, idVenta, idUsuario, idTurno }) {
     const saldoNuevo = deCentavos(aCentavos(cliente.saldoActual) + aCentavos(monto));

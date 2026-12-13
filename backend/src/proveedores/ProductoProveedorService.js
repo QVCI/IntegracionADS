@@ -23,19 +23,21 @@ export class ProductoProveedorService {
     );
     const mapa = new Map(productos.map((p) => [Number(p.idProducto), p]));
 
-    return rows.map((r) => ({
+    return rows
+      .filter((r) => mapa.get(Number(r.idProducto))?.activo !== false)
+      .map((r) => ({
       ...r,
       ultimoCosto: Number(r.ultimoCosto),
       esPrincipal: Boolean(r.esPrincipal),
       producto: mapa.get(Number(r.idProducto)) || null,
-    }));
+      }));
   }
 
   async asociarProducto({
     idProveedor,
     idProducto,
     codigoProveedor = null,
-    ultimoCosto = 0,
+    ultimoCosto = null,
     tiempoEntregaDias = 1,
     esPrincipal = false,
   }) {
@@ -43,6 +45,14 @@ export class ProductoProveedorService {
     if (!producto) {
       throw new ErrorNegocio('PRODUCTO_NO_ENCONTRADO', 'El producto no existe en el catálogo', 404);
     }
+    if (producto.activo === false) {
+      throw new ErrorNegocio('PRODUCTO_INACTIVO', 'El producto está dado de baja', 409);
+    }
+    const [prov] = await this.pool.query('SELECT activo FROM proveedor WHERE id_proveedor = ?', [idProveedor]);
+    if (!prov.length || !prov[0].activo) {
+      throw new ErrorNegocio('PROVEEDOR_NO_ENCONTRADO', 'El proveedor no existe o está dado de baja', 404);
+    }
+    if (ultimoCosto === null || ultimoCosto === undefined || ultimoCosto === '') ultimoCosto = producto.precioCosto ?? 0;
     if (Number(ultimoCosto) < 0) {
       throw new ErrorNegocio('VALIDACION', 'El costo no puede ser negativo', 400);
     }
